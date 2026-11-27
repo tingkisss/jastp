@@ -9,8 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const res = await query<Product>("SELECT * FROM products ORDER BY id DESC");
-    const rows = Array.isArray(res) ? res : (res?.rows || []);
+    const rows = await query<Product>("SELECT * FROM products ORDER BY id DESC");
     return NextResponse.json(rows);
   } catch (error) {
     console.error("Error fetching products:", error);
@@ -30,7 +29,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const res = await query<Product>(
+    const rows = await query<Product>(
       `insert into products (name, anime, description, image_url, tags, price, shopee_url, stock_status)
        values ($1, $2, $3, $4, $5, $6, $7, $8)
        returning *`,
@@ -46,7 +45,6 @@ export async function POST(req: NextRequest) {
       ]
     );
 
-    const rows = Array.isArray(res) ? res : (res?.rows || []);
     const product = rows[0];
 
     if (!product) {
