@@ -1,38 +1,4 @@
-/**
- * ============================================================================
- * METODE PENCARIAN BARANG BERDASARKAN FOTO — Content-Based Image Retrieval (CBIR)
- * ============================================================================
- *
- * Algoritma yang dipakai: CLIP (Contrastive Language–Image Pre-training)
- * Arsitektur   : ViT-B/32 (Vision Transformer, patch size 32)
- * Checkpoint   : Xenova/clip-vit-base-patch32 (konversi ONNX dari openai/clip-vit-base-patch32)
- * Referensi    : Radford et al., "Learning Transferable Visual Models From
- *                Natural Language Supervision", ICML 2021.
- * Runtime      : transformers.js (menjalankan inferensi ONNX Runtime di Node.js,
- *                tanpa API eksternal / tanpa biaya per pemanggilan)
- *
- * TAHAPAN ALGORITMA:
- * 1. Feature extraction — setiap gambar (foto produk katalog maupun foto yang
- *    diunggah pelanggan) dilewatkan ke CLIP Vision Encoder, menghasilkan
- *    vektor embedding berdimensi 512 yang merepresentasikan ciri visual
- *    gambar tersebut (bentuk, warna, komposisi).
- * 2. Similarity measurement — vektor embedding foto pelanggan dibandingkan
- *    dengan vektor embedding tiap produk memakai Cosine Similarity:
- *
- *        cos(A, B) = (A · B) / (‖A‖ × ‖B‖)
- *
- *    Nilainya berkisar -1 s.d. 1; makin mendekati 1 berarti makin mirip.
- * 3. Ranking & thresholding — seluruh produk diurutkan berdasarkan skor
- *    similarity tertinggi, lalu difilter dengan ambang batas (threshold)
- *    minimum supaya hasil yang jauh berbeda tidak ikut ditampilkan.
- *
- * Kenapa CLIP (bukan perceptual hashing / pHash biasa)? CLIP dilatih dengan
- * jutaan pasangan gambar-teks sehingga embedding-nya menangkap kemiripan
- * semantik/visual tingkat tinggi (jenis barang, pose karakter, palet warna),
- * bukan sekadar kecocokan piksel seperti pHash yang hanya andal untuk
- * duplikat/near-duplikat persis.
- * ============================================================================
- */
+
 import { AutoProcessor, CLIPVisionModelWithProjection, RawImage } from "@xenova/transformers";
 
 const CLIP_MODEL_ID = "Xenova/clip-vit-base-patch32";

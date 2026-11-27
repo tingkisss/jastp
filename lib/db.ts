@@ -1,9 +1,5 @@
 import { Pool, type QueryResultRow } from "pg";
 
-// Cuma butuh satu connection string biasa (DATABASE_URL) — bisa dari Neon,
-// dari koneksi Postgres bawaan Supabase, Railway, atau server Postgres
-// mana pun. Gak ada library khusus vendor tertentu, jadi gampang pindah
-// provider kapan saja tanpa ubah kode.
 let pool: Pool | null = null;
 
 function getPool(): Pool {

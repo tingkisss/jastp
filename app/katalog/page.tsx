@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import HankoStamp from "@/components/HankoStamp";
 import BackLink from "@/components/BackLink";
 import KatalogBrowser from "@/components/KatalogBrowser";
+import TopSearched from "@/components/TopSearched"; // BARU
 import { query } from "@/lib/db";
 import type { Product } from "@/lib/types";
 
@@ -36,6 +37,9 @@ export default async function KatalogPage() {
         </div>
 
         <div className="hairline mb-10 h-px w-full" />
+
+        {/* BARU: Top 3 paling banyak dicari + prediksi */}
+        <TopSearched />
 
         <KatalogBrowser products={products} />
       </main>
