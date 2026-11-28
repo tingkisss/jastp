@@ -90,12 +90,17 @@ export default function ScanPage() {
           <div>
             <h1 className="font-display text-3xl text-washi sm:text-4xl">Cari Pakai Foto</h1>
             <p className="mt-1 text-sm text-washiDim">
-              Upload foto barang, sistem akan cari barang yang paling mirip di katalog kami secara gratis.
+              Upload foto barang, sistem akan cari barang yang paling mirip di katalog kami.
             </p>
           </div>
         </div>
 
         <div className="hairline mb-10 h-px w-full" />
+
+        {/* NOTE PANDUAN FOTO */}
+        <div className="mb-4 rounded-sm border border-vermilion/30 bg-vermilion/10 px-4 py-2.5 font-mono text-xs leading-relaxed text-vermilion">
+          <strong>* Catatan:</strong> Pastikan foto menampilkan produk dengan jelas, pencahayaan cukup, dan angle yang lurus/pas agar hasil pencarian lebih akurat.
+        </div>
 
         <div
           className="focus-ring flex min-h-[16rem] cursor-pointer flex-col items-center justify-center gap-4 rounded-sm border-2 border-dashed border-white/15 bg-shoji p-8 text-center transition-colors hover:border-gold/50"
