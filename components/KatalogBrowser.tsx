@@ -59,6 +59,12 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
       });
   }, [products, searchQuery, selectedAnime, selectedStatus, sortBy]);
 
+  const hasActiveFilter =
+    Boolean(searchQuery) ||
+    selectedAnime !== "all" ||
+    selectedStatus !== "all" ||
+    sortBy !== "latest";
+
   return (
     <div>
       {/* BARIS UTAMA: SEARCH BAR & TOMBOL SCAN */}
@@ -135,27 +141,34 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
         </div>
       </div>
 
-      {/* COUNTER PRODuk & PESAN TENTANG HASIL */}
-      <div className="mt-6 flex items-center justify-between border-b border-white/10 pb-3">
-        <p className="font-mono text-xs text-washiDim">
-          Menampilkan <strong className="text-washi">{filteredProducts.length}</strong> produk
-        </p>
-        {(searchQuery || selectedAnime !== "all" || selectedStatus !== "all" || sortBy !== "latest") && (
+      {/* COUNTER PRODUK, NOTE HARGA PLATFORM & RESET FILTER */}
+      <div className="mt-6 flex flex-col gap-2.5 border-b border-white/10 pb-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <p className="whitespace-nowrap font-mono text-xs text-washiDim">
+            Menampilkan <strong className="text-washi">{filteredProducts.length}</strong> produk
+          </p>
+          <span className="inline-flex items-center rounded-sm border border-vermilion/30 bg-vermilion/10 px-2.5 py-1 font-mono text-[11px] font-medium text-vermilion">
+            * Catatan: Harga tertera adalah harga murni &amp; dapat berbeda di setiap platform karena biaya admin/layanan aplikasi.
+          </span>
+        </div>
+
+        {hasActiveFilter && (
           <button
+            type="button"
             onClick={() => {
               setSearchQuery("");
               setSelectedAnime("all");
               setSelectedStatus("all");
               setSortBy("latest");
             }}
-            className="font-mono text-xs text-vermilion hover:underline"
+            className="self-start whitespace-nowrap font-mono text-xs text-vermilion hover:underline lg:self-auto"
           >
             Reset Filter
           </button>
         )}
       </div>
 
-      {/* GRID PRODuk */}
+      {/* GRID PRODUK */}
       <div className="mt-6">
         {filteredProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
