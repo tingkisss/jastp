@@ -54,12 +54,13 @@ export async function POST(req: NextRequest) {
     .slice(0, 12);
 
   // BARU: catat pencarian ini ke search_logs dan search_results
-  await logSearch(
+  const logId = await logSearch(
     scored.map((r) => ({ id: String(r.product.id), score: r.score })),
     performance.now() - t0
   );
 
   return NextResponse.json({
+    logId,
     matches: scored.map((r) => ({ ...r.product, similarity: Math.round(r.score * 100) }))
   });
 }

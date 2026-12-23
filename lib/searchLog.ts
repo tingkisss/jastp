@@ -3,7 +3,7 @@ import { query } from "@/lib/db";
 type Hit = { id: string; score: number };
 
 export async function logSearch(results: Hit[], latencyMs: number) {
-  if (results.length === 0) return;
+  if (results.length === 0) return null;
   try {
     const logs = await query<{ id: string }>(
       "INSERT INTO search_logs (top_k, latency_ms) VALUES ($1, $2) RETURNING id",
@@ -20,7 +20,9 @@ export async function logSearch(results: Hit[], latencyMs: number) {
         results.map((r) => r.score),
       ]
     );
+    return logs[0].id;
   } catch (e) {
     console.error("gagal mencatat log pencarian", e);
+    return null;
   }
 }
