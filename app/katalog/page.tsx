@@ -7,7 +7,7 @@ import TopSearched from "@/components/TopSearched"; // BARU
 import { query } from "@/lib/db";
 import type { Product } from "@/lib/types";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 async function getProducts(): Promise<Product[]> {
   try {

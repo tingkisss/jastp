@@ -8,11 +8,11 @@ export default function YenCalculator() {
   const [total, setTotal] = useState<number | null>(null);
 
   useEffect(() => {
-    // Tambahan { cache: 'no-store' } agar Next.js tidak menyimpan data lama
+    
     fetch('/api/settings', { cache: 'no-store' })
       .then(res => res.json())
       .then(data => {
-        // Mencegah error 'undefined' jika koneksi DB bermasalah
+        
         if (data && data.jpy_rate !== undefined) setRate(Number(data.jpy_rate));
         if (data && data.jastip_fee !== undefined) setFee(Number(data.jastip_fee));
       })

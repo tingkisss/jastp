@@ -12,16 +12,14 @@ function getPool(): Pool {
     }
     pool = new Pool({
       connectionString,
-      // Kebanyakan Postgres terkelola (Neon, Supabase, dll) mewajibkan SSL,
-      // tapi sertifikatnya self-signed dari sisi driver ini, jadi longgarkan
-      // verifikasinya. Koneksinya sendiri tetap terenkripsi.
+      
       ssl: { rejectUnauthorized: false }
     });
   }
   return pool;
 }
 
-/** Jalankan satu query SQL dengan parameter, kembalikan baris hasilnya. */
+
 export async function query<T extends QueryResultRow = QueryResultRow>(
   text: string,
   params: unknown[] = []

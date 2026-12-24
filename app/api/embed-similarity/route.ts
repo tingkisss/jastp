@@ -5,14 +5,14 @@ import { logSearch } from "@/lib/searchLog"; // BARU
 import type { Product } from "@/lib/types";
 
 export const runtime = "nodejs";
-// Model CLIP-nya lumayan berat dihitung, kasih waktu lebih buat cold start.
+
 export const maxDuration = 60;
 
-// Di bawah skor ini, kita anggap "kayaknya bukan barang yang sama" dan gak ditampilkan.
+
 const SIMILARITY_THRESHOLD = 0.80;
 
 export async function POST(req: NextRequest) {
-  const t0 = performance.now(); // BARU: mulai hitung waktu pencarian
+  const t0 = performance.now(); // mulai hitung waktu pencarian
 
   const body = await req.json().catch(() => null);
   const imageBase64: string | undefined = body?.imageBase64;
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 12);
 
-  // BARU: catat pencarian ini ke search_logs dan search_results
+  // catat pencarian ini ke search_logs dan search_results
   const logId = await logSearch(
     scored.map((r) => ({ id: String(r.product.id), score: r.score })),
     performance.now() - t0

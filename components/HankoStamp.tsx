@@ -5,12 +5,7 @@ type HankoStampProps = {
   className?: string;
 };
 
-/**
- * The recurring signature mark of the site: a hand-stamped hanko seal,
- * cracked at the edges like real ink on washi paper. Used to mark
- * anything "verified" — a confirmed jastip order, a katalog item that's
- * actually in stock, a scan result the system is confident about.
- */
+
 export default function HankoStamp({ label = "確", sub, size = 76, className = "" }: HankoStampProps) {
   return (
     <div
