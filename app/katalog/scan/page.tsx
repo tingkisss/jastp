@@ -31,7 +31,7 @@ export default function ScanPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(file: File) {
-    const start = performance.now(); // mulai: foto dipilih
+    const start = performance.now();
     setLoadingFree(true);
     setFreeResult(null);
     setPreview(URL.createObjectURL(file));
@@ -48,7 +48,6 @@ export default function ScanPage() {
 
       if ("logId" in json && json.logId) {
         const logId = json.logId;
-        // selesai: setelah hasil tergambar di layar
         requestAnimationFrame(() => requestAnimationFrame(() => {
           const e2e = Math.round(performance.now() - start);
           fetch("/api/search-logs", {
@@ -82,7 +81,6 @@ export default function ScanPage() {
 
         <div className="hairline mb-10 h-px w-full" />
 
-        {/* NOTE PANDUAN FOTO */}
         <div className="mb-4 rounded-sm border border-vermilion/30 bg-vermilion/10 px-4 py-2.5 font-mono text-xs leading-relaxed text-vermilion">
           <strong>* Catatan:</strong> Pastikan foto menampilkan produk dengan jelas, pencahayaan cukup, dan angle yang lurus/pas agar hasil pencarian lebih akurat.
         </div>
@@ -114,8 +112,11 @@ export default function ScanPage() {
         </div>
 
         {loadingFree && (
-          <p className="mt-6 text-center text-sm text-washiDim">
-            Membandingkan foto dengan katalog... (proses pertama kali agak lambat karena model lagi dimuat)
+          <p role="status" className="mt-6 flex items-end justify-center text-sm text-washiDim">
+            Mencari produk paling mirip
+            <span className="inline-block animate-bounce">.</span>
+            <span className="inline-block animate-bounce [animation-delay:150ms]">.</span>
+            <span className="inline-block animate-bounce [animation-delay:300ms]">.</span>
           </p>
         )}
 

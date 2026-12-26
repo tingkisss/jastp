@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import type { Product } from "@/lib/types";
+
+const PER_PAGE = 40;
 
 interface KatalogBrowserProps {
   products: Product[];
@@ -13,19 +15,20 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAnime, setSelectedAnime] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
-  const [sortBy, setSortBy] = useState("latest"); // latest | price-asc | price-desc | name-asc | name-desc
+  const [sortBy, setSortBy] = useState("latest");
 
-  // Ambil daftar unik judul anime dari data produk secara otomatis
+  const [page, setPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const topRef = useRef<HTMLDivElement>(null);
+
   const animeList = useMemo(() => {
     const set = new Set(products.map((p) => p.anime).filter(Boolean));
     return Array.from(set).sort();
   }, [products]);
 
-  // Filter & Sorting Logic
   const filteredProducts = useMemo(() => {
     return products
       .filter((product) => {
-        // Filter Pencarian Teks (Nama, Anime, Tag)
         const q = searchQuery.toLowerCase();
         const matchesQuery =
           !q ||
@@ -33,16 +36,13 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
           product.anime.toLowerCase().includes(q) ||
           (product.tags && product.tags.some((tag) => tag.toLowerCase().includes(q)));
 
-        // Filter Kategori Anime
         const matchesAnime = selectedAnime === "all" || product.anime === selectedAnime;
 
-        // Filter Status Stok
         const matchesStatus = selectedStatus === "all" || product.stock_status === selectedStatus;
 
         return matchesQuery && matchesAnime && matchesStatus;
       })
       .sort((a, b) => {
-        // Urutan Sorting
         if (sortBy === "price-asc") {
           return (a.price ?? 0) - (b.price ?? 0);
         }
@@ -55,9 +55,26 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
         if (sortBy === "name-desc") {
           return b.name.localeCompare(a.name);
         }
-        return 0; // 'latest' (sesuai urutan default DB)
+        return 0;
       });
   }, [products, searchQuery, selectedAnime, selectedStatus, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const pageProducts = showAll
+    ? filteredProducts
+    : filteredProducts.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
+  const goToPage = (n: number) => {
+    setPage(n);
+    topRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const toggleShowAll = () => {
+    setShowAll(!showAll);
+    setPage(1);
+    topRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const hasActiveFilter =
     Boolean(searchQuery) ||
@@ -67,12 +84,14 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
 
   return (
     <div>
-      {/* BARIS UTAMA: SEARCH BAR & TOMBOL SCAN */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
           type="text"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
           placeholder="Cari nama produk, judul anime, atau tag..."
           className="focus-ring w-full flex-1 rounded-sm border border-white/10 bg-shoji px-4 py-3 text-sm text-washi placeholder:text-washiDim/50"
         />
@@ -84,16 +103,17 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
         </Link>
       </div>
 
-      {/* BARIS FILTER & SORTING */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {/* 1. Filter Kategori Anime */}
         <div className="flex flex-col gap-1">
           <label className="font-mono text-[10px] uppercase tracking-widest text-washiDim">
             Kategori Anime
           </label>
           <select
             value={selectedAnime}
-            onChange={(e) => setSelectedAnime(e.target.value)}
+            onChange={(e) => {
+              setSelectedAnime(e.target.value);
+              setPage(1);
+            }}
             className="focus-ring w-full rounded-sm border border-white/10 bg-shoji px-3 py-2 text-xs text-washi"
           >
             <option value="all">Semua Anime</option>
@@ -105,14 +125,16 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
           </select>
         </div>
 
-        {/* 2. Filter Status Stok */}
         <div className="flex flex-col gap-1">
           <label className="font-mono text-[10px] uppercase tracking-widest text-washiDim">
             Status Stok
           </label>
           <select
             value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
+            onChange={(e) => {
+              setSelectedStatus(e.target.value);
+              setPage(1);
+            }}
             className="focus-ring w-full rounded-sm border border-white/10 bg-shoji px-3 py-2 text-xs text-washi"
           >
             <option value="all">Semua Status</option>
@@ -122,14 +144,16 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
           </select>
         </div>
 
-        {/* 3. Urutkan (Sorting) */}
         <div className="flex flex-col gap-1">
           <label className="font-mono text-[10px] uppercase tracking-widest text-washiDim">
             Urutkan Berdasarkan
           </label>
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setPage(1);
+            }}
             className="focus-ring w-full rounded-sm border border-white/10 bg-shoji px-3 py-2 text-xs text-washi"
           >
             <option value="latest">Terbaru</option>
@@ -141,11 +165,19 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
         </div>
       </div>
 
-      {/* COUNTER PRODUK, NOTE HARGA PLATFORM & RESET FILTER */}
       <div className="mt-6 flex flex-col gap-2.5 border-b border-white/10 pb-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <p className="whitespace-nowrap font-mono text-xs text-washiDim">
-            Menampilkan <strong className="text-washi">{filteredProducts.length}</strong> produk
+            {showAll ? (
+              <>
+                Menampilkan semua <strong className="text-washi">{filteredProducts.length}</strong> produk
+              </>
+            ) : (
+              <>
+                Menampilkan <strong className="text-washi">{pageProducts.length}</strong> dari{" "}
+                <strong className="text-washi">{filteredProducts.length}</strong> produk
+              </>
+            )}
           </p>
           <span className="inline-flex items-center rounded-sm border border-vermilion/30 bg-vermilion/10 px-2.5 py-1 font-mono text-[11px] font-medium text-vermilion">
             * Catatan: Harga tertera adalah harga murni &amp; dapat berbeda di setiap platform karena biaya admin/layanan aplikasi.
@@ -160,6 +192,7 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
               setSelectedAnime("all");
               setSelectedStatus("all");
               setSortBy("latest");
+              setPage(1);
             }}
             className="self-start whitespace-nowrap font-mono text-xs text-vermilion hover:underline lg:self-auto"
           >
@@ -168,11 +201,10 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
         )}
       </div>
 
-      {/* GRID PRODUK */}
-      <div className="mt-6">
+      <div ref={topRef} className="mt-6 scroll-mt-24">
         {filteredProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-            {filteredProducts.map((product) => (
+            {pageProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
@@ -184,6 +216,59 @@ export default function KatalogBrowser({ products }: KatalogBrowserProps) {
           </div>
         )}
       </div>
+
+      {totalPages > 1 && !showAll && (
+        <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Halaman katalog">
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage - 1)}
+            disabled={currentPage === 1}
+            className="focus-ring rounded-sm border border-white/10 bg-shoji px-3 py-2 font-mono text-xs text-washi disabled:opacity-40"
+          >
+            Sebelumnya
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => goToPage(n)}
+              aria-current={n === currentPage ? "page" : undefined}
+              className={`focus-ring min-w-[2.25rem] rounded-sm border px-3 py-2 font-mono text-xs ${
+                n === currentPage ? "border-gold bg-gold/20 text-gold" : "border-white/10 bg-shoji text-washi"
+              }`}
+            >
+              {n}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className="focus-ring rounded-sm border border-white/10 bg-shoji px-3 py-2 font-mono text-xs text-washi disabled:opacity-40"
+          >
+            Berikutnya
+          </button>
+          <button
+            type="button"
+            onClick={toggleShowAll}
+            className="focus-ring rounded-sm border border-gold/50 px-3 py-2 font-mono text-xs text-gold hover:bg-gold/10"
+          >
+            Tampilkan Semua
+          </button>
+        </nav>
+      )}
+
+      {showAll && totalPages > 1 && (
+        <div className="mt-10 flex justify-center">
+          <button
+            type="button"
+            onClick={toggleShowAll}
+            className="focus-ring rounded-sm border border-gold/50 px-3 py-2 font-mono text-xs text-gold hover:bg-gold/10"
+          >
+            Tampilkan per Halaman
+          </button>
+        </div>
+      )}
     </div>
   );
 }

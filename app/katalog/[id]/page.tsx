@@ -47,7 +47,12 @@ export default function ProductDetailPage() {
       <>
         <Navbar />
         <main className="mx-auto max-w-4xl px-6 py-24 text-center">
-          <p className="text-washiDim font-mono">Memuat detail produk...</p>
+          <p role="status" className="flex items-end justify-center font-mono text-washiDim">
+            Memuat detail produk
+            <span className="inline-block animate-bounce">.</span>
+            <span className="inline-block animate-bounce [animation-delay:150ms]">.</span>
+            <span className="inline-block animate-bounce [animation-delay:300ms]">.</span>
+          </p>
         </main>
         <Footer />
       </>
@@ -75,7 +80,6 @@ export default function ProductDetailPage() {
         <BackLink href="/katalog" label="Kembali ke Katalog" />
 
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-10">
-          {/* Bingkai Foto Produk - Anti Crop & Full Frame */}
           <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-sm border border-white/10 bg-shoji p-4">
             {product.image_url ? (
               <img
@@ -90,10 +94,8 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          {/* Rincian Produk */}
           <div className="flex flex-col justify-between">
             <div>
-              {/* Badge Anime & Stok */}
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs uppercase tracking-widest text-gold font-semibold">
                   {product.anime}
@@ -111,17 +113,14 @@ export default function ProductDetailPage() {
                 </span>
               </div>
 
-              {/* Judul Produk */}
               <h1 className="mt-2 font-display text-3xl text-washi">{product.name}</h1>
 
-              {/* Harga */}
               <p className="mt-4 font-mono text-2xl font-bold text-washi">
                 {product.price
                   ? `Rp ${Number(product.price).toLocaleString("id-ID")}`
                   : "Hubungi Admin"}
               </p>
 
-              {/* Tags */}
               {product.tags && product.tags.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {product.tags.map((tag, idx) => (
@@ -135,7 +134,6 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
-              {/* Deskripsi */}
               <div className="mt-6 border-t border-white/10 pt-6">
                 <h2 className="font-mono text-xs uppercase tracking-widest text-washiDim mb-2">
                   Deskripsi Produk
@@ -146,7 +144,6 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Tombol Beli / Order */}
             <div className="mt-8 flex flex-col gap-3">
               {product.shopee_url && (
                 <a

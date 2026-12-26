@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import HankoStamp from "@/components/HankoStamp";
 import BackLink from "@/components/BackLink";
 import KatalogBrowser from "@/components/KatalogBrowser";
-import TopSearched from "@/components/TopSearched"; // BARU
+import TopSearched from "@/components/TopSearched";
 import { query } from "@/lib/db";
 import type { Product } from "@/lib/types";
 
@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 async function getProducts(): Promise<Product[]> {
   try {
-    return await query<Product>("select * from products order by created_at desc");
+    const rows = await query<Product>("select * from products order by created_at desc");
+    return rows.map(({ embedding, ...product }) => product as Product);
   } catch (err) {
     console.error("Gagal mengambil produk dari database:", err);
     return [];
@@ -38,7 +39,6 @@ export default async function KatalogPage() {
 
         <div className="hairline mb-10 h-px w-full" />
 
-        {/* BARU: Top 3 paling banyak dicari + prediksi */}
         <TopSearched />
 
         <KatalogBrowser products={products} />
